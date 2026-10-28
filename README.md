@@ -271,6 +271,8 @@ katfile の Cloudflare Turnstile は **Playwright では通せない**。ペー�
 
 - **確かめ方**: `npm install` してから katfile.co / rapidgator を投入し、Turnstile のチェックを押す。
   「Verification failed」にならず先へ進めば効いている
+- **環境変数の渡し方**: `npm run dev` / `npm start` は `.env` があれば読む (`--env-file-if-exists`)。
+  `.env` は git に入らない。書き換えたらランチャーから再起動する (自動再起動では読み直さない)
 - **効かなかったら**: 環境変数 `REBROWSER_PATCHES_RUNTIME_FIX_MODE=0` でパッチを無効にできる (入れ替え不要)。
   `REBROWSER_PATCHES_DEBUG=1` でパッチのログが出る。`addBinding` (既定) で駄目なページは
   `REBROWSER_PATCHES_RUNTIME_FIX_MODE=alwaysIsolated` も試す (ページの JS 変数には触れなくなるが、
