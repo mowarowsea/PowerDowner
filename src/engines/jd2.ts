@@ -155,6 +155,17 @@ export function isUnc(dir: string): boolean {
   return /^[\\/]{2}[^\\/]/.test(dir);
 }
 
+/**
+ * ページの部品 (スクリプト・スタイル・フォント)。プラグインの無いサイト (2026-10-28 の katfile.co) を
+ * JD2 に渡すと、ページから拾った jquery.min.js をファイル扱いで落として「完了」にしてしまう。
+ * 本体のつもりで受け取らないよう、こういう名前のリンクはクロール結果から外す。
+ */
+const PAGE_ASSET = /\.(?:m?js|css|map|html?|php|aspx?|json|woff2?|ttf|eot|svg|ico)$/i;
+
+export function isPageAsset(name: string | undefined): boolean {
+  return PAGE_ASSET.test(String(name ?? '').replace(/[?#].*$/, ''));
+}
+
 /** JD2 の標準出力から拾う価値のある行。これ以外は数が多すぎて読めない */
 const JD2_NOTEWORTHY = /error|exception|fatal|severe|failed|refused/i;
 /**
@@ -634,7 +645,7 @@ export class Jd2Engine {
     const cj = jobs.find((j) => j.jobId === tr.crawlJobId);
     const busy = cj ? Boolean(cj.crawling || cj.checking) : false;
 
-    const links = await this.queryLinkgrabberLinks({ jobUUIDs: [tr.crawlJobId] });
+    let links = await this.queryLinkgrabberLinks({ jobUUIDs: [tr.crawlJobId] });
     if (links.length === 0) {
       if ((!busy && elapsed > CRAWL_IDLE_MS) || elapsed > CRAWL_GRACE_MS) {
         // 未対応サイトの可能性が高い。自前のブラウザ経路で試す
@@ -648,6 +659,17 @@ export class Jd2Engine {
     if (busy) {
       this.cb.onProgress(jobId, { bytesTotal: sum(links, 'bytesTotal'), bytesDone: 0, speed: 0, detail: `JD2 が解析中 (${links.length} 件)` });
       return;
+    }
+    const assets = links.filter((l) => isPageAsset(l.name));
+    if (assets.length) {
+      await this.api('/linkgrabberv2/removeLinks', [assets.map((l) => l.uuid), []]).catch(() => { /* ignore */ });
+      log(`[jd2] ${jobId}: ページの部品らしいリンクを外しました (${assets.map((l) => l.name).join(', ')})`);
+      links = links.filter((l) => !isPageAsset(l.name));
+      if (links.length === 0) {
+        this.tracked.delete(jobId);
+        this.cb.onNeedsBrowser(jobId, 'JD2 はページの部品しか拾えませんでした (未対応サイトの可能性)');
+        return;
+      }
     }
     const unknown = links.some((l) => l.availability === 'UNKNOWN' || l.availability === 'TEMP_UNKNOWN');
     if (unknown && elapsed < AVAIL_WAIT_MS) {

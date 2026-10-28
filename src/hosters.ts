@@ -23,7 +23,7 @@ export const DEFAULT_HOSTERS: HosterDef[] = [
   { key: 'turbobit', label: 'turbobit', domains: ['turbobit.net', 'turb.cc', 'turb.to'] },
   { key: 'frdl', label: 'frdl', domains: ['frdl.to', 'frdl.io', 'frdl.my', 'frdl.hk', 'frdl.by'] },
   { key: 'rapidgator', label: 'rapidgator', domains: ['rapidgator.net', 'rg.to'] },
-  { key: 'katfile', label: 'katfile', domains: ['katfile.com', 'katfile.biz'] },
+  { key: 'katfile', label: 'katfile', domains: ['katfile.com', 'katfile.biz', 'katfile.co', 'katfile.vip', 'katfile.space', 'katfile.online'] },
 ];
 
 /**

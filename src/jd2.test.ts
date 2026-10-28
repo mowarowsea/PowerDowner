@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SKIP_NOT_HUMAN, isUnc } from './engines/jd2.js';
+import { SKIP_NOT_HUMAN, isPageAsset, isUnc } from './engines/jd2.js';
 
 /**
  * 実機 (日本語) の JD2 が返した status。これらを人間判定と取り違えてブラウザへ回し、
@@ -29,4 +29,13 @@ test('UNC だけを手元経由にする', () => {
   assert.ok(isUnc('//nas/share'));
   assert.ok(!isUnc('Z:\\90_新悟スペース\\JDownLoaderダウンロード'));
   assert.ok(!isUnc('C:\\Users\\seamo\\PowerDowner\\downloads'));
+});
+
+test('isPageAsset: ページから拾ったスクリプトなどは本体扱いしない', () => {
+  assert.equal(isPageAsset('jquery.min.js'), true);
+  assert.equal(isPageAsset('style.css?v=3'), true);
+  assert.equal(isPageAsset('Isekaiojisan_v16.rar.html'), true);
+  assert.equal(isPageAsset('Isekaiojisan_v16.rar'), false);
+  assert.equal(isPageAsset('model.safetensors'), false);
+  assert.equal(isPageAsset(undefined), false);
 });
