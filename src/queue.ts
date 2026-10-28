@@ -1005,11 +1005,15 @@ export class Queue {
    * 全部まっさらにして最初から」。時間を置けば直っている失敗 (サイト側の 5xx、
    * 一時的な人間待ち、同時ダウンロード数の上限) が多く、1 件目から試し直すほうが
    * 落ちる見込みが高い。台帳の実績は失敗した時点で数え済みなので、ここでは数えない。
+   *
+   * 完了したジョブも受け付ける。「完了」でも中身が偽物だったこと (katfile.co で JD2 が
+   * jquery.min.js を落とした) があり、そのとき登録し直さずに落とし直せるようにする。
+   * 落としたファイルは消さない — 消すかどうかは人間が中身を見て決める。
    */
   retry(id: string): Job {
     const job = this.db.getJob(id);
     if (!job) throw new HttpError(404, 'ジョブがありません');
-    if (job.status !== 'failed' && job.status !== 'canceled') throw new HttpError(400, '失敗または中止したジョブのみ再試行できます');
+    if (job.status !== 'failed' && job.status !== 'canceled' && job.status !== 'done') throw new HttpError(400, '完了・失敗・中止したジョブのみやり直せます');
 
     const mirrors = Array.isArray(job.meta.mirrors) ? (job.meta.mirrors as string[]) : [];
     const tried = Array.isArray(job.meta.tried) ? (job.meta.tried as { url?: string }[]) : [];
@@ -1033,6 +1037,7 @@ export class Queue {
         // route も消す。一度ブラウザへ回ったジョブが config を変えても
         // ブラウザに固定され続けるので、再試行では経路判定からやり直す
         detail: '', humanDetail: '', via: '', route: '', browserDirect: false,
+        doneAt: '',
       },
     });
     log(`[queue] 再試行 (候補 ${ordered.length} 件を最初から): ${first}`);

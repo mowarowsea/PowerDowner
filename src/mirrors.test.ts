@@ -381,3 +381,20 @@ test('再試行は候補が 1 件でも動く', async () => {
   assert.deepEqual(job.meta.tried, []);
   assert.equal(db.getJob(id)!.status, 'queued');
 });
+
+test('完了したジョブも再実行できる', async () => {
+  const { db, queue, user } = makeQueue(PRIORITY);
+  const r = await queue.addItems({
+    userId: user.id,
+    items: [{ urls: ['https://uploady.io/x', 'https://katfile.com/x'], meta: { title: '作品名 第1巻' } }],
+  });
+  const id = r.created[0].id;
+  db.patchJob(id, { status: 'done', url: 'https://katfile.com/x', filename: 'fake', bytesDone: 92629, meta: { mirrors: [], tried: [{ url: 'https://uploady.io/x' }], doneAt: '2026-10-28T01:47:30.687Z' } });
+
+  const job = queue.retry(id);
+  assert.equal(job.status, 'queued');
+  assert.equal(job.url, 'https://uploady.io/x');
+  assert.deepEqual(job.meta.mirrors, ['https://katfile.com/x']);
+  assert.equal(job.filename, null);
+  assert.equal(job.meta.doneAt, '');
+});

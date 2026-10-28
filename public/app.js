@@ -467,6 +467,7 @@
     const acts = [];
     if (remoteable(job)) acts.push(['remote', job.status === 'waiting_human' ? '画面を操作' : '画面', 'ブラウザの画面をここに映して操作する (スマホから人間判定を通せます)']);
     if (job.status === 'failed' || job.status === 'canceled') acts.push(['retry', '再試行', 'このジョブの候補を全部やり直す。失敗の記録を消して、優先度の高いアップローダから試し直します']);
+    if (job.status === 'done') acts.push(['retry', '再実行', 'もう一度落とし直す。優先度の高いアップローダから試し直します (落としたファイルは残ります)']);
     if (job.status === 'waiting_human' && job.engine === 'jd2') acts.push(['resume', 'JD2 で再開', 'JD2 のスキップを解除して再挑戦させる']);
     const pv = job.meta && job.meta.preview;
     if (job.status === 'done' && pv && pv.state === 'failed') acts.push(['preview', '画像だけ取り直す', pv.error || '']);
