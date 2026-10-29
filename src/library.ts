@@ -165,7 +165,12 @@ export async function decideItems(
     }
 
     decisions[i] = answer?.owned
-      ? { kind: 'skip', parsed, reason: answer.reason || `所持済み (${rangeLabel(parsed.volumeFrom!, parsed.volumeTo!)})` }
+      ? {
+          kind: 'skip',
+          parsed,
+          // 完了ジョブでのスキップと見分けが付くよう、答えたのが棚だと書き添える
+          reason: `${answer.reason || `所持済み (${rangeLabel(parsed.volumeFrom!, parsed.volumeTo!)})`}: 棚 (pinax) にあります`,
+        }
       : { kind: 'new', parsed, missing: answer?.missing ?? null, shelfFolder };
   }
 
@@ -176,7 +181,7 @@ export async function decideItems(
     const base = decisions[root]!;
     decisions[i] =
       base.kind === 'skip'
-        ? { kind: 'skip', parsed, reason: base.reason }
+        ? { kind: 'skip', parsed, reason: `同じ投入に同じ巻があり、そちらに合わせました: ${base.reason}` }
         : base.kind === 'merge'
           ? { kind: 'merge', parsed, jobId: base.jobId }
           : { kind: 'mergeBatch', parsed, index: root };
@@ -252,7 +257,13 @@ function decideFromJobs(db: Db, userId: number, parsed: ParsedItem): ItemDecisio
   if (done.length > 0) {
     const missing = missingVolumes({ from, to }, done.map((j) => ({ from: j.volumeFrom!, to: j.volumeTo! })));
     if (missing.length === 0) {
-      return { kind: 'skip', parsed, reason: `取得済み (${range(done[0])})` };
+      // 棚の「所持済み」と見分けが付くように、どのジョブが覆っているかまで書く。
+      // 棚から消して落とし直したい時に、消すべきジョブがこれで分かる
+      return {
+        kind: 'skip',
+        parsed,
+        reason: `取得済み: PowerDowner に完了したジョブがあります (${range(done[0])}・ジョブ ${done[0].id})。落とし直すならそのジョブを消してください`,
+      };
     }
   }
 
