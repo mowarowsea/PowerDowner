@@ -14,6 +14,7 @@ import type { Router } from './router.js';
 import { parseItem, seriesKeyOf } from './volume.js';
 import type { PinaxConfig } from './pinax.js';
 import { missingVolumes } from './library.js';
+import type { CheckResponse, UsersResponse } from './contract/powerdowner.js';
 import http from 'node:http';
 
 const TOKEN = 'test-token';
@@ -421,6 +422,58 @@ test('items/check はトークンが無いと 401', async () => {
   });
   assert.equal(res.statusCode, 401);
   await app.close();
+});
+
+/**
+ * 同じ巻が 2 件並ぶのは、同じ巻を別のページでも見つけた時。投入なら 2 件目は 1 件目から作る
+ * ジョブへ寄せる (mergeBatch) が、確かめるだけの時はまだどちらも落としていない。
+ * DryEyes が知っているのは new / skip / merge だけ (API の約束 contract/powerdowner.ts の CheckState) で、
+ * 知らない状態を返すと札が付かず、投入済みの一覧では「ジョブなし」も出なくなる
+ */
+test('items/check は同じ巻が 2 件あっても、どちらも new で返す (投入すれば 1 つのジョブにまとまる)', async () => {
+  const shelf = await fakeShelf({});
+  const { app, db, user } = await harness(shelf.cfg);
+  try {
+    const res = await app.inject({
+      method: 'POST', url: '/api/items/check',
+      headers: { authorization: `Bearer ${TOKEN}` },
+      payload: {
+        userId: user.id,
+        items: [
+          { ...item('作品名 第3巻', ['https://a.example/3']), sourceKey: 'watch-1:a' },
+          { ...item('作品名 第3巻', ['https://b.example/3']), sourceKey: 'watch-2:b' },
+        ],
+      },
+    });
+    assert.equal(res.statusCode, 200);
+    const { results } = res.json() as CheckResponse;
+    assert.deepEqual(results.map((r) => [r.sourceKey, r.state]), [['watch-1:a', 'new'], ['watch-2:b', 'new']]);
+    assert.equal(results[0].reason, null);
+    assert.match(results[1].reason ?? '', /同じ巻の候補がほかにもあります/);
+
+    assert.equal(db.listJobs().length, 0);
+  } finally {
+    // 落ちた時も閉じる。偽の棚が開いたままだと、テストの実行そのものが終わらない
+    await app.close();
+    await shelf.close();
+  }
+});
+
+test('users はトークンが要り、投入先の名前と既定のフォルダを返す', async () => {
+  const { app, user, dest } = await harness();
+  try {
+    const denied = await app.inject({ method: 'GET', url: '/api/users' });
+    assert.equal(denied.statusCode, 401);
+
+    const res = await app.inject({ method: 'GET', url: '/api/users', headers: { authorization: `Bearer ${TOKEN}` } });
+    assert.equal(res.statusCode, 200);
+    const { users } = res.json() as UsersResponse;
+    assert.deepEqual(users.map((u) => ({ id: u.id, name: u.name, defaultDir: u.defaultDir })), [
+      { id: user.id, name: 'tester', defaultDir: dest },
+    ]);
+  } finally {
+    await app.close();
+  }
 });
 
 test('サイト制限待ちになったら、候補が残っていれば待たずに次の候補へ移る', async () => {

@@ -130,7 +130,7 @@ CivitAI のログイン必須モデルは、設定画面で API キー (CivitAI 
 | `src/naming.ts` | 保存先のフォルダ名・ファイル名を組み立て、読み戻す。書く側と読む側を必ず対にする |
 | `src/library.ts` | 落とす / もう持っている / 落とし中へ合流 の振り分け。**判断はここ 1 か所** |
 | `src/mirrors.ts` | 同じファイルの候補 URL を `mirrors.priority` の順に並べ替える |
-| `src/pinax.ts` | 蔵書カタログ pinax への問い合わせ。「この巻もう持ってる?」の答えはここから来る。中身は共通部品 (`src/kit/pinax.ts`) で、ここは接続先と、聞けなかった時の倒し方だけ |
+| `src/pinax.ts` | 蔵書カタログ pinax への問い合わせ。「この巻もう持ってる?」の答えはここから来る。中身は pinax の API の約束の写し (`src/peers/pinax.ts`) で、ここは接続先と、聞けなかった時の倒し方だけ |
 | `src/resolvers/civitai.ts` | CivitAI の URL → 直リンク + SHA256 |
 | `src/engines/aria2.ts` | aria2c の起動と JSON-RPC 制御 |
 | `src/engines/jd2.ts` | JD2 Deprecated API クライアント。クロールジョブ ID → リンク UUID で追跡し、名前と保存先を `movetoNewPackage` で強制 |
@@ -139,6 +139,8 @@ CivitAI のログイン必須モデルは、設定画面で API キー (CivitAI 
 | `src/favicon.ts` | ジョブ一覧に出すファビコンの取得とキャッシュ |
 | `src/notify.ts` | 人を呼ぶ通知 (人間の操作待ち)。LocalLauncher のハブに渡し、渡せない時だけ直接トーストを出す |
 | `src/kit/` | 共通部品 platform-kit の写し (ハブへの窓口など)。**ここで直したら `src/kit/CLAUDE.md` の手順で全システムへ** |
+| `src/contract/powerdowner.ts` | PowerDowner の API の約束 (DryEyes から受ける口 `/api/jobs` の items 形式・`/api/items/check`・`/api/users` の形) と、よそから投入する窓口。**本物はここ**で、DryEyes は `backend/src/peers/powerdowner.ts` に写して使う (ずれは向こうのテストが見張る)。`server.ts` が `satisfies` でこの形に合わせて検査する。変える時は、ファイルの頭のコメントの手順で写しにも届ける |
+| `src/peers/` | よそのサービスの API の約束の写し (今は pinax)。**ここでは直さない** — 本物は提供する側の `src/contract/`。ずれは `src/peers.test.ts` が見張る |
 | `src/server.ts` | REST + WebSocket + 静的ファイル。`GET /api/health` は死活監視用 |
 | `public/` | UI (素の HTML/JS) |
 | `scripts/` | ツール取得、JD2 の手動起動 / 停止 |

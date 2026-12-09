@@ -9,6 +9,7 @@ import type { BrowserEngine } from './engines/browser.js';
 import type { Router } from './router.js';
 import type { Job, ResolvedDownload, User, MergeRecord } from './types.js';
 import { decideItems, type ItemInput } from './library.js';
+import { SEND_MAX_PER_REQUEST } from './contract/powerdowner.js';
 import { fitPath, planName, uniqueName, type NameInput, type NamePlan } from './naming.js';
 import { hostOf, pickFreeHostMirror, sortByPriority } from './mirrors.js';
 import { hosterKeyOf, newHosterFor, priorityDomains, splitByEnabled } from './hosters.js';
@@ -127,9 +128,10 @@ export interface PreviewMeta {
 
 /**
  * 1 リクエストで受ける上限。監視を作り直して全増分が新規に見えた時の安全弁
- * (docs/ROADMAP.md 2 章「承認フロー」)。
+ * (docs/ROADMAP.md 2 章「承認フロー」)。投入する側 (DryEyes) もこの数で分けて送るので、
+ * 値は API の約束 (contract/powerdowner.ts の SEND_MAX_PER_REQUEST) で決めてある
  */
-const MAX_ITEMS_PER_REQUEST = 20;
+const MAX_ITEMS_PER_REQUEST = SEND_MAX_PER_REQUEST;
 
 export class Queue {
   private pumping = false;

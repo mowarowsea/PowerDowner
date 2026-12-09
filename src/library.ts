@@ -3,6 +3,7 @@ import type { Job } from './types.js';
 import { parseItem, type ParsedItem } from './volume.js';
 import { askOwned, type OwnQuery, type PinaxConfig } from './pinax.js';
 import { log } from './events.js';
+import type { SendItem } from './contract/powerdowner.js';
 
 /**
  * 投入 1 件を「落とす / もう持っている / 落とし中のジョブへ合流」に振り分ける。
@@ -16,19 +17,12 @@ import { log } from './events.js';
  * 台帳を捨てた経緯は docs/ROADMAP.md の「2.5 取得済みの判定は pinax に聞く」。
  */
 
-/** DryEyes から届く 1 件。urls は同一ファイルのミラー */
-export interface ItemInput {
-  urls: string[];
-  sourceKey?: string | null;
-  source?: string | null;
-  meta?: {
-    title?: string | null;
-    author?: string | null;
-    volume?: string | number | null;
-    rawText?: string | null;
-    [k: string]: unknown;
-  };
-}
+/**
+ * DryEyes から届く 1 件。urls は同一ファイルのミラー。
+ * 形は PowerDowner の API の約束 (contract/powerdowner.ts の SendItem) で決めてあり、DryEyes はその写しで送ってくる。
+ * meta の作品名・作者・巻は、そのまま pinax への問い合わせ (OwnQuery) になる
+ */
+export type ItemInput = SendItem;
 
 export type ItemDecision =
   /**

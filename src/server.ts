@@ -15,6 +15,7 @@ import type { Job, EngineStatus } from './types.js';
 import { parseItem, seriesKeyOf } from './volume.js';
 import { decideItems, type ItemInput } from './library.js';
 import { searchSeries } from './pinax.js';
+import type { CheckResponse, SendItemsResponse, UsersResponse } from './contract/powerdowner.js';
 import type { CaptchaNotice, RejectedNotice } from './events.js';
 import { inspectCivitai, isCivitaiUrl } from './resolvers/civitai.js';
 import { findExisting, guessDir, listCandidates, resolveModelDir } from './models.js';
@@ -129,7 +130,7 @@ export async function buildServer({ cfg, db, queue, aria2, jd2, browser }: Deps)
   // 投入先を選ぶ画面 (DryEyes) 向け。名前と既定フォルダが分かるのでトークンを要求する
   app.get('/api/users', async (req) => {
     requireToken(req);
-    return { users: db.listUsers() };
+    return { users: db.listUsers() } satisfies UsersResponse;
   });
 
   app.post<{ Body: { name?: string; defaultDir?: string | null } }>('/api/users', async (req, reply) => {
@@ -240,7 +241,8 @@ export async function buildServer({ cfg, db, queue, aria2, jd2, browser }: Deps)
       if (b.items.length === 0) throw new HttpError(400, 'items が空です');
       const r = await queue.addItems({ userId, destDir: b.destDir ?? null, items: b.items });
       reply.status(201);
-      return r;
+      // 応答の形は API の約束 (contract/powerdowner.ts。DryEyes はその写しで読む)。崩すとここで止まる
+      return r satisfies SendItemsResponse;
     }
 
     const urls = Array.isArray(b.urls) ? b.urls : String(b.urls ?? '').split(/\r?\n|\s+/);
@@ -356,19 +358,23 @@ export async function buildServer({ cfg, db, queue, aria2, jd2, browser }: Deps)
     // 投入と同じ判定をそのまま通す。別の道で判定すると、画面に出ている印と
     // 実際に投入した時の結果がずれる。何も書き換えない
     const decisions = await decideItems(db, cfg.pinax, userId, items);
+    // 答えの形は API の約束 (contract/powerdowner.ts。DryEyes はその写しで読む)。崩すとここで止まる。
+    // 同じ問い合わせの中の同じ巻 (mergeBatch) は、まだどちらも落としていないので new と答える —
+    // 投入すれば 1 つのジョブにまとまる。DryEyes が知っている状態は new / skip / merge だけ
     return {
       results: decisions.map((decision, index) => ({
         sourceKey: items[index].sourceKey ?? null,
-        state: decision.kind,
+        state: decision.kind === 'mergeBatch' ? 'new' : decision.kind,
         reason:
           decision.kind === 'skip' ? decision.reason
           : decision.kind === 'merge' ? 'ダウンロード中のものがあります'
+          : decision.kind === 'mergeBatch' ? '同じ巻の候補がほかにもあります。投入すると 1 つのジョブにまとまります'
           : null,
         seriesKey: decision.parsed.seriesKey,
         volumeFrom: decision.parsed.volumeFrom,
         volumeTo: decision.parsed.volumeTo,
       })),
-    };
+    } satisfies CheckResponse;
   });
 
   // ---- CivitAI (確認カード) ------------------------------------------------
