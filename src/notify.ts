@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { log } from './events.js';
-import { DEFAULT_HUB_URL, hubNotify, type HubOptions } from './hub.js';
+import { DEFAULT_HUB_URL, hubNotify, type HubNotification, type HubOptions } from './kit/hub.js';
 
 /**
  * 人を呼ぶ通知。
@@ -66,6 +66,13 @@ export function notify(n: HumanCall): void {
     return;
   }
   const id = n.remoteJobId;
+  // 押すとその場で遠隔操作の画面が開く (public/app.js の #remote=)。
+  // スクショはスマホが通知を受けた時に撮りに来るので、その時点の画面が載る。
+  // 型を付けた変数に一度置くのは、共通部品 (src/kit/hub.ts) で項目の名前が変わった時に
+  // 型検査で気づくため。`...(id ? {…} : {})` と直に書くと、余計な項目として見逃される
+  const remote: Partial<HubNotification> = id
+    ? { click: `#remote=${encodeURIComponent(id)}`, attach: `api/jobs/${encodeURIComponent(id)}/screen`, attach_name: 'screen.jpg' }
+    : {};
   void hubNotify(
     {
       source: 'powerdowner',
@@ -74,11 +81,7 @@ export function notify(n: HumanCall): void {
       emoji: n.emoji,
       priority: 4,
       ttl_sec: TTL_SEC,
-      // 押すとその場で遠隔操作の画面が開く (public/app.js の #remote=)。
-      // スクショはスマホが通知を受けた時に撮りに来るので、その時点の画面が載る
-      ...(id
-        ? { click: `#remote=${encodeURIComponent(id)}`, attach: `api/jobs/${encodeURIComponent(id)}/screen`, attach_name: 'screen.jpg' }
-        : {}),
+      ...remote,
     },
     hub
   ).then((ok) => {

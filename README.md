@@ -137,7 +137,8 @@ CivitAI のログイン必須モデルは、設定画面で API キー (CivitAI 
 | `src/engines/browser.ts` | Edge の起動、広告遮断、順番待ち、download イベントの横取りと aria2 への引き継ぎ |
 | `src/drivers/xfs.ts` | XFileSharing 系サイトの自動操作。ブラウザ内で動かすコードは文字列で渡す (下記) |
 | `src/favicon.ts` | ジョブ一覧に出すファビコンの取得とキャッシュ |
-| `src/notify.ts` | Windows トースト通知 (人間の操作待ち)。将来 ntfy を足すのはここ |
+| `src/notify.ts` | 人を呼ぶ通知 (人間の操作待ち)。LocalLauncher のハブに渡し、渡せない時だけ直接トーストを出す |
+| `src/kit/` | 共通部品 platform-kit の写し (ハブへの窓口など)。**ここで直したら `src/kit/CLAUDE.md` の手順で全システムへ** |
 | `src/server.ts` | REST + WebSocket + 静的ファイル。`GET /api/health` は死活監視用 |
 | `public/` | UI (素の HTML/JS) |
 | `scripts/` | ツール取得、JD2 の手動起動 / 停止 |
