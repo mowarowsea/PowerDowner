@@ -4,7 +4,7 @@ import type { BrowserContext, CDPSession, Page, Download, Route } from 'playwrig
 import type { Config } from '../config.js';
 import type { Job, EngineStatus, ResolvedDownload } from '../types.js';
 import { bus, log } from '../events.js';
-import { toast } from '../notify.js';
+import { notify } from '../notify.js';
 import type { Progress } from './aria2.js';
 import { drive, snapshot, isXfsLikely, FILE_EXT, type DriverContext } from '../drivers/xfs.js';
 
@@ -633,7 +633,7 @@ export class BrowserEngine {
         if (cur.handled) return;
         this.cb.onWaitingHuman(job.id, true, message);
         this.banner(page, message, 'human');
-        toast('PowerDowner: あなたの番です', `${job.filename ?? job.url}\n${message}`, `human:${job.id}`);
+        notify({ emoji: '🙋', title: 'あなたの番です', body: `${job.filename ?? job.url}\n${message}`, key: `human:${job.id}`, remoteJobId: job.id });
         page.bringToFront().catch(() => { /* ignore */ });
       },
       humanDone: () => {
@@ -730,7 +730,7 @@ export class BrowserEngine {
     log(`[browser] ${cur.job.id}: 手動モード (${reason})`);
     this.cb.onWaitingHuman(cur.job.id, true, msg);
     this.banner(cur.page, msg, 'manual');
-    toast('PowerDowner: 手動操作が必要です', `${cur.job.filename ?? cur.job.url}\n${reason}`, `manual:${cur.job.id}`);
+    notify({ emoji: '✋', title: '手動操作が必要です', body: `${cur.job.filename ?? cur.job.url}\n${reason}`, key: `manual:${cur.job.id}`, remoteJobId: cur.job.id });
     cur.page.bringToFront().catch(() => { /* ignore */ });
   }
 

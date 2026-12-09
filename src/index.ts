@@ -8,11 +8,12 @@ import { Router } from './router.js';
 import { Queue } from './queue.js';
 import { buildServer } from './server.js';
 import { bus, log } from './events.js';
-import { toast } from './notify.js';
+import { configureNotify, notify } from './notify.js';
 import type { ResolvedDownload } from './types.js';
 
 async function main(): Promise<void> {
   const cfg = loadConfig();
+  configureNotify({ url: cfg.hubUrl });
   const db = new Db(cfg.dataDir);
   // アップローダの台帳を用意する。以降は DB が正で、config.json は初期の並び順だけ
   bootstrapHosters(db, cfg.mirrors.priority);
@@ -40,7 +41,7 @@ async function main(): Promise<void> {
   // ここで人を呼ぶと「どこで解けばいいのか分からない通知」になってしまう。
   bus.on('captcha', (n) => {
     if (n.pending === 0 || n.headless) return;
-    toast('PowerDowner: JD2 が CAPTCHA を待っています', `${n.hosts.join(', ')} のダウンロードで CAPTCHA が出ています。JD2 のウィンドウで解いてください`, 'captcha');
+    notify({ emoji: '🧩', title: 'JD2 が CAPTCHA を待っています', body: `${n.hosts.join(', ')} のダウンロードで CAPTCHA が出ています。JD2 のウィンドウで解いてください`, key: 'captcha' });
   });
 
   await Promise.all([aria2.start(), jd2.start(), browser.start()]);

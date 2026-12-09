@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { DEFAULT_HUB_URL } from './hub.js';
 
 export interface Config {
   port: number;
@@ -11,6 +12,12 @@ export interface Config {
    * 空にすると検証しない (起動時に警告を出す)。
    */
   apiToken: string;
+  /**
+   * 通知を渡すハブ (LocalLauncher) の URL。トーストもスマホ (ntfy) もハブが出す。
+   * 既定は環境変数 `LOCALLAUNCHER_URL`、無ければ同じ PC の `http://127.0.0.1:8765`。
+   * 空文字にするとハブを使わず、この PC にトーストを出すだけになる (以前の動き)
+   */
+  hubUrl: string;
   aria2: {
     exe: string;
     rpcPort: number;
@@ -111,6 +118,7 @@ const DEFAULTS: Config = {
   host: '0.0.0.0',
   dataDir: 'data',
   apiToken: '',
+  hubUrl: process.env.LOCALLAUNCHER_URL ?? DEFAULT_HUB_URL,
   aria2: {
     exe: 'tools/aria2/aria2c.exe',
     rpcPort: 6800,

@@ -13,7 +13,7 @@ import { fitPath, planName, uniqueName, type NameInput, type NamePlan } from './
 import { hostOf, pickFreeHostMirror, sortByPriority } from './mirrors.js';
 import { hosterKeyOf, newHosterFor, priorityDomains, splitByEnabled } from './hosters.js';
 import { bus, log } from './events.js';
-import { toast } from './notify.js';
+import { notify } from './notify.js';
 import { relToRoot, savePreview } from './models.js';
 
 /**
@@ -631,7 +631,14 @@ export class Queue {
       // headless 運用では人間待ちはほぼブラウザ経路にしか出ない。ここで通知しないと
       // 「放っておいたら終わっている」前提が崩れて、黙って止まったジョブに気づけなくなる。
       if (cur.status !== 'waiting_human' && (cur.engine === 'jd2' || cur.engine === 'browser')) {
-        toast('PowerDowner: 人間の操作が必要です', `${cur.filename ?? cur.url}\n${detail}`, `human:${jobId}`);
+        // ブラウザで止まっているなら遠隔操作で片付く。JD2 の方は母艦の JD2 で解くしかない
+        notify({
+          emoji: '🙋',
+          title: '人間の操作が必要です',
+          body: `${cur.filename ?? cur.url}\n${detail}`,
+          key: `human:${jobId}`,
+          remoteJobId: cur.engine === 'browser' ? jobId : undefined,
+        });
       }
     } else if (!waiting && cur.status === 'waiting_human') {
       this.emit(this.db.patchJob(jobId, { status: 'downloading', meta: { humanDetail: '' } }));
