@@ -130,7 +130,7 @@ CivitAI のログイン必須モデルは、設定画面で API キー (CivitAI 
 | `src/naming.ts` | 保存先のフォルダ名・ファイル名を組み立て、読み戻す。書く側と読む側を必ず対にする |
 | `src/library.ts` | 落とす / もう持っている / 落とし中へ合流 の振り分け。**判断はここ 1 か所** |
 | `src/mirrors.ts` | 同じファイルの候補 URL を `mirrors.priority` の順に並べ替える |
-| `src/pinax.ts` | 蔵書カタログ pinax への問い合わせ。「この巻もう持ってる?」の答えはここから来る |
+| `src/pinax.ts` | 蔵書カタログ pinax への問い合わせ。「この巻もう持ってる?」の答えはここから来る。中身は共通部品 (`src/kit/pinax.ts`) で、ここは接続先と、聞けなかった時の倒し方だけ |
 | `src/resolvers/civitai.ts` | CivitAI の URL → 直リンク + SHA256 |
 | `src/engines/aria2.ts` | aria2c の起動と JSON-RPC 制御 |
 | `src/engines/jd2.ts` | JD2 Deprecated API クライアント。クロールジョブ ID → リンク UUID で追跡し、名前と保存先を `movetoNewPackage` で強制 |
