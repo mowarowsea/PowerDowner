@@ -1,8 +1,8 @@
 import { log } from './events.js';
-import * as kit from './kit/pinax.js';
-import type { OwnAnswer, OwnQuery, ShelfSeries } from './kit/pinax.js';
+import * as pinax from './peers/pinax.js';
+import type { OwnAnswer, OwnQuery, PinaxOptions, ShelfSeries } from './peers/pinax.js';
 
-export type { OwnAnswer, OwnQuery, ShelfSeries } from './kit/pinax.js';
+export type { OwnAnswer, OwnQuery, ShelfSeries } from './peers/pinax.js';
 
 /**
  * 蔵書カタログ pinax への問い合わせ。
@@ -17,7 +17,8 @@ export type { OwnAnswer, OwnQuery, ShelfSeries } from './kit/pinax.js';
  * 問い合わせを同じ理由で false に倒している)。同名のファイルは `uniqueName` が
  * `... 第01巻 (2).rar` に逃がすので、落とし直しても手元のものは潰れない。
  *
- * 問い合わせそのものは共通部品 (kit/pinax.ts。DryEyes と同じもの) に任せる。
+ * 問い合わせそのものは pinax の API の約束の写し (peers/pinax.ts) に任せる。本物は pinax の
+ * src/contract/pinax.ts にあり、DryEyes も同じ写しを持つ。
  * ここでは config の接続先とログの出し方を渡し、上の倒し方をログに書き添えるだけ。
  */
 
@@ -25,6 +26,15 @@ export interface PinaxConfig {
   baseUrl: string;
   token: string;
   timeoutMs: number;
+}
+
+/**
+ * 窓口 (peers/pinax.ts) に渡すつなぎ方。項目は 1 つずつ書く — cfg を丸ごと渡したり `{ ...cfg }` で
+ * 広げたりすると、約束や共通部品 (kit/http.ts) の側で項目の名前が変わった時に古い名前が黙って捨てられ、
+ * 型検査で気づけない (待ち時間が既定に戻る、など)
+ */
+function connection(cfg: PinaxConfig, report?: (message: string) => void): PinaxOptions {
+  return { baseUrl: cfg.baseUrl, token: cfg.token, timeoutMs: cfg.timeoutMs, log: report };
 }
 
 /**
@@ -36,7 +46,7 @@ export interface PinaxConfig {
  */
 export function askOwned(cfg: PinaxConfig, queries: OwnQuery[]): Promise<(OwnAnswer | null)[]> {
   const where = cfg.baseUrl ? '' : ' (config.json の pinax.baseUrl)';
-  return kit.askOwned({ ...cfg, log: (m) => log(`[pinax] ${m}${where} — 持っていないものとして落とします`) }, queries);
+  return pinax.askOwned(connection(cfg, (m) => log(`[pinax] ${m}${where} — 持っていないものとして落とします`)), queries);
 }
 
 /**
@@ -45,7 +55,7 @@ export function askOwned(cfg: PinaxConfig, queries: OwnQuery[]): Promise<(OwnAns
  * 聞けなかった時は理由付きで投げる — 画面側は理由を薄く出すだけで、手入力はそのまま使える。
  */
 export async function searchSeries(cfg: PinaxConfig, q: string, limit = 8): Promise<ShelfSeries[]> {
-  const r = await kit.searchSeries(cfg, q, limit);
+  const r = await pinax.searchSeries(connection(cfg), q, limit);
   if (!r.ok) throw new Error(r.error);
   return r.data;
 }
