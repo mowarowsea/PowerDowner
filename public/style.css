@@ -43,11 +43,10 @@ textarea { width: 100%; resize: vertical; font-family: var(--mono); font-size: v
 .error { color: var(--bad); margin-top: 8px; white-space: pre-wrap; }
 
 .brand { display: flex; align-items: center; gap: 8px; margin-right: auto; }
-.brand img { display: block; width: 36px; height: 36px; }
-.brand h1 { font-size: 24px; line-height: 1; font-weight: 600; color: var(--ink); }
-/* ロゴ横は DryEyes / pinax と揃える: 36px のマーク、文字 24px (スマホは 20px) */
-@media (max-width: 640px) { .brand { gap: 6px; } .brand h1 { font-size: 20px; } }
-.top { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; }
+/* 帯の高さ・地・ロゴの寸法は自作サービス共通 (theme.css の --hd-*) */
+.brand img { display: block; width: var(--hd-mark); height: var(--hd-mark); }
+.brand h1 { font-size: var(--hd-name); line-height: 1; font-weight: 600; color: var(--ink); }
+.top { display: flex; align-items: center; gap: 12px; min-height: var(--hd-h); padding: 4px 16px; background: var(--hd-bg); -webkit-backdrop-filter: var(--hd-blur); backdrop-filter: var(--hd-blur); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; }
 .top .spacer { display: none; }
 .engines { display: flex; gap: 8px; align-items: center; }
 .eng-dot { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: var(--fs-xs); color: var(--bad); }
