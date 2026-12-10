@@ -43,10 +43,11 @@ textarea { width: 100%; resize: vertical; font-family: var(--mono); font-size: v
 .error { color: var(--bad); margin-top: 8px; white-space: pre-wrap; }
 
 .brand { display: flex; align-items: center; gap: 8px; margin-right: auto; }
-/* 帯の高さ・地・ロゴの寸法は自作サービス共通 (theme.css の --hd-*) */
+/* 帯の高さ・地・ロゴの寸法と本文の幅は自作サービス共通 (theme.css の --hd-*・--w-main)。
+   帯は窓いっぱいに敷き、左右の余白で中身を本文と同じ幅に寄せてロゴを本文の左端にそろえる */
 .brand img { display: block; width: var(--hd-mark); height: var(--hd-mark); }
 .brand h1 { font-size: var(--hd-name); line-height: 1; font-weight: 600; color: var(--ink); }
-.top { display: flex; align-items: center; gap: 12px; min-height: var(--hd-h); padding: 4px 16px; background: var(--hd-bg); -webkit-backdrop-filter: var(--hd-blur); backdrop-filter: var(--hd-blur); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; }
+.top { display: flex; align-items: center; gap: 12px; min-height: var(--hd-h); padding: 4px max(16px, calc((100% - var(--w-main)) / 2 + 16px)); background: var(--hd-bg); -webkit-backdrop-filter: var(--hd-blur); backdrop-filter: var(--hd-blur); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; }
 .top .spacer { display: none; }
 .engines { display: flex; gap: 8px; align-items: center; }
 .eng-dot { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: var(--fs-xs); color: var(--bad); }
@@ -63,7 +64,7 @@ textarea { width: 100%; resize: vertical; font-family: var(--mono); font-size: v
 .need .tag { font-family: var(--mono); font-size: var(--fs-xs); font-weight: 600; color: var(--need); border: 1px solid var(--need); border-radius: var(--r-sm); padding: 0 6px; }
 .need small { color: var(--ink-2); font-size: var(--fs-s); }
 
-main { max-width: 960px; margin: 0 auto; padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 14px; }
+main { max-width: var(--w-main); margin: 0 auto; padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 14px; }
 .listhead { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
 .listhead h2 { margin: 0; }
 .toggle { color: var(--ink-2); font-size: var(--fs-s); display: flex; gap: 4px; align-items: center; }
@@ -130,7 +131,7 @@ table.users td:last-child { width: 130px; white-space: nowrap; }
 
 .nowrap { white-space: nowrap; }
 
-.log { max-width: 960px; margin: 0 auto; padding: 0 16px 24px; text-align: right; }
+.log { max-width: var(--w-main); margin: 0 auto; padding: 0 16px 24px; text-align: right; }
 .log button { color: var(--ink-3); }
 .log pre[hidden] { display: none; }
 .log pre { text-align: left; margin: 8px 0 0; font-size: var(--fs-xs); color: var(--ink-2); max-height: 140px; overflow: auto; white-space: pre-wrap; }
