@@ -1,22 +1,17 @@
-/* pinax と同じ暖色の紙の上に、白いパネルを影で浮かせる。色は琥珀 1 本 + 意味色 3 つ */
+/* 琥珀の紙の上に、白いパネルを影で浮かせる。色は琥珀 1 本 + 意味色 3 つ。
+   色の決まりは自作サービス共通 (theme.css、platform-kit の theme/theme.css の写し) で、
+   PowerDowner はテーマ色を --seed に書くだけ。--bg・--ink・--need・--bad・--ok とその淡い面は共通の色をそのまま使う */
 :root {
-  /* 背景の彩度は判断保留。切り替えは --bg の 1 行だけ (彩度高め案: #f4efe6 / dark #181309) */
-  --bg: #f6f3ee;
-  --panel: #fffdf9;
-  --panel-2: #f1ece3;
-  --line: #e6dfd3;
-  --ink: #221d17;
-  --ink-2: #6b6259;
-  --ink-3: #9b9187;
-  --amber: #b4740a;
-  --amber-ink: #ffffff;
-  --amber-soft: #f6e9cf;
-  --need: #6d4aa8;
-  --need-soft: #eee8f7;
-  --bad: #b8392a;
-  --bad-soft: #f7e6e2;
-  --ok: #3f7d58;
-  --focus: #8a8075;
+  --seed: #c9820e;
+  --panel: var(--sf);
+  --panel-2: var(--sf2);
+  --line: var(--ln);
+  --ink-2: var(--ink2);
+  --ink-3: var(--ink3);
+  --amber: var(--ac);
+  --amber-ink: var(--on);
+  --amber-soft: var(--acs);
+  --focus: var(--ink3);
   --shadow: 0 1px 2px rgba(40,30,15,.06), 0 6px 18px rgba(40,30,15,.07);
   --radius: 12px;
   --sans: "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
@@ -24,22 +19,6 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #15120e;
-    --panel: #1d1914;
-    --panel-2: #262119;
-    --line: #322b23;
-    --ink: #ece5db;
-    --ink-2: #b3a999;
-    --ink-3: #7f766c;
-    --amber: #e2a53a;
-    --amber-ink: #1c1405;
-    --amber-soft: #3a2b12;
-    --need: #ad8ee0;
-    --need-soft: #2b2338;
-    --bad: #e06a5a;
-    --bad-soft: #3a1f1b;
-    --ok: #6cae87;
-    --focus: #8f857a;
     --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.35);
   }
 }
