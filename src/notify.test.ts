@@ -23,7 +23,7 @@ test('人を呼ぶ通知はハブへ渡し、自分では名乗らず、同じ�
   // 「PowerDowner: 」はハブが付ける。こちらで付けると二重になる
   assert.equal(calls[0].body.title, 'あなたの番です');
   assert.equal(calls[0].body.emoji, '🙋');
-  assert.equal(calls[0].body.priority, 4);
+  assert.equal(calls[0].body.priority, 3);
   // ブラウザで止まっているジョブは、遠隔操作の画面とその場のスクショ
   assert.equal(calls[0].body.click, '#remote=j1');
   assert.equal(calls[0].body.attach, 'api/jobs/j1/screen');

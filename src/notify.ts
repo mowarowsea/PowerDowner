@@ -79,7 +79,8 @@ export function notify(n: HumanCall): void {
       title: n.title,
       body: n.body,
       emoji: n.emoji,
-      priority: 4,
+      // 4 (high) だとスマホの ntfy が長く震えて上に飛び出す。PC のトーストは priority に関係なく出る
+      priority: 3,
       ttl_sec: TTL_SEC,
       ...remote,
     },
