@@ -109,12 +109,11 @@ const EDGE_PATHS = [
 /**
  * 広告・ポップアンダー配信網。横取りして落とすのはここだけ。
  *
- * 遮断方針は二度変えている。
- * 1. 当初「同一サイト以外のサブリソースを全部遮断」→ アップローダは自前の JS を別ドメインの
- *    CDN から配る (frdl.hk → cdn.freedl.ink)。止めるとボタンの onclick が未定義になりページが死ぬ。
- * 2. 次に「広告と他所の iframe だけ遮断」→ それでも route('**\/*') で全通信を横取りしていると
- *    Cloudflare Turnstile が自動化とみなして「Verification failed」で弾く。
- * よって今は AD_HOSTS の URL だけを横取りし、人間判定とサイト本体の通信には一切触らない。
+ * - 同一サイト以外のサブリソースを遮断してはいけない。アップローダは自前の JS を別ドメインの
+ *   CDN から配る (frdl.hk → cdn.freedl.ink)。止めるとボタンの onclick が未定義になりページが死ぬ。
+ * - route('**\/*') で全通信を横取りしてもいけない。Cloudflare Turnstile が自動化とみなして
+ *   「Verification failed」で弾く。
+ * だから AD_HOSTS の URL だけを横取りし、人間判定とサイト本体の通信には一切触らない。
  * 偽ボタン対策はドライバ側の要素選択 (data-pd-free のスコアリング) とポップアップ自動クローズが担う。
  */
 const AD_HOSTS = [
@@ -206,7 +205,7 @@ export function popupGuardScript(base: string): string {
 /**
  * 画面下の状態バナー。
  *
- * addInitScript で全ページに仕込むのはやめた。CDP 経由でページ読み込み前にスクリプトを
+ * addInitScript で全ページに仕込まない。CDP 経由でページ読み込み前にスクリプトを
  * 差し込む行為そのものが自動化の痕跡になり、Cloudflare Turnstile に嫌われる。
  * 表示が必要になった時に page.evaluate で描くだけにする (関数ではなく文字列で渡すこと)。
  */

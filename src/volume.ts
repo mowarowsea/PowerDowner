@@ -132,7 +132,7 @@ const JOINS_PREVIOUS = /[\p{M}\uFF9E\uFF9F]/u;
  * 棚のフォルダと 1 文字ずれた別フォルダを掘る (sanitizeSegment の注意書きと同じ理由)。
  *
  * かたまりごとに正規化して繋ぐ。繋いだものが丸ごとの正規化と一致しない時は
- * 位置を写せないので -1 を返す — 呼び出し側は正規化後の文字列を切る (以前と同じ振る舞い)。
+ * 位置を写せないので -1 を返す — 呼び出し側は正規化後の文字列を切る。
  */
 export function nfkcWithMap(raw: string): { normalized: string; toRaw: (i: number) => number } {
   const whole = nfkc(raw);

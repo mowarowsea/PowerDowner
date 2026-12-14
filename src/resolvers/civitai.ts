@@ -85,8 +85,8 @@ function withToken(url: string, token: string | null): string {
 /**
  * ダウンロード URL の転送先 (b2.civitai.com の署名付き URL) を先に引いておく。
  *
- * **aria2 に転送を追わせると、b2 の前の Cloudflare に 403 で弾かれる** (2026-09-24 に確認。
- * 同じ署名付き URL を aria2 に直接渡すと通る。転送の追い方の何かが嫌われている)。
+ * **aria2 に転送を追わせると、b2 の前の Cloudflare に 403 で弾かれる**
+ * (同じ署名付き URL を aria2 に直接渡すと通る。転送の追い方の何かが嫌われている)。
  * 署名は 1 時間ほどで切れるが、切れて止まっても再試行でここを通り直すので、
  * aria2 は .aria2 の続きから再開する。
  *

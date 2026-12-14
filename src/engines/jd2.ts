@@ -112,7 +112,7 @@ interface Tracked {
  * 短い待ち (再接続の数秒待ちなど) まで拾ってしまうが、切り替えるのは
  * この状態が hostLimitWaitSec の間続いた時だけなので、そこで振り落とされる。
  * 当たらない言語では何もしない — 誤検知で実績のあるホストを手放すほうが痛いので、
- * 拾えないぶんは黙って従来どおり待つほうを選ぶ。
+ * 拾えないぶんは黙って待つほうを選ぶ。
  */
 export const HOST_LIMIT = new RegExp(
   [
@@ -132,7 +132,7 @@ export const HOST_LIMIT = new RegExp(
  *
  * status 文字列はローカライズされている。日本語は JD2 同梱の
  * translations/.../JdownloaderTranslation.ja.lng (DownloadLink_setSkipped_statusmessage_*) から。
- * 当たらない言語では従来どおりブラウザへ回るだけなので、取りこぼしても悪化はしない。
+ * 当たらない言語ではブラウザへ回るだけなので、取りこぼしても悪化はしない。
  */
 export const SKIP_NOT_HUMAN = new RegExp(
   [
@@ -149,14 +149,14 @@ export const SKIP_NOT_HUMAN = new RegExp(
 /**
  * `\\NAS\share\...` か。JD2 は保存前に親フォルダを共有のルートまで遡って作ろうとし、
  * `not allowed to create path \\192.168.3.30\disk1_pt1` で INVALID_DESTINATION になる
- * (2026-09-24 に JD2 のログで確認)。aria2 と Node は書けるので、JD2 だけ手元で受ける。
+ * (JD2 のログに出る)。aria2 と Node は書けるので、JD2 だけ手元で受ける。
  */
 export function isUnc(dir: string): boolean {
   return /^[\\/]{2}[^\\/]/.test(dir);
 }
 
 /**
- * ページの部品 (スクリプト・スタイル・フォント)。プラグインの無いサイト (2026-10-28 の katfile.co) を
+ * ページの部品 (スクリプト・スタイル・フォント)。プラグインの無いサイト (katfile.co など) を
  * JD2 に渡すと、ページから拾った jquery.min.js をファイル扱いで落として「完了」にしてしまう。
  * 本体のつもりで受け取らないよう、こういう名前のリンクはクロール結果から外す。
  */

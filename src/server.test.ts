@@ -493,7 +493,7 @@ test('サイト制限待ちになったら、候補が残っていれば待た�
   // 見送った候補は tried に落とす。末尾へ回すと全候補が待ちのとき巡回し続ける
   assert.deepEqual((moved.meta.tried as { url: string }[]).map((t) => t.url), ['https://a.example/4']);
 
-  // 最後の候補 → 従来どおり待つ
+  // 最後の候補 → そのまま待つ
   assert.equal(queue.onSiteWait(jobId, Date.now() + 600_000, 'サイト側が応答しません (HTTP 521)'), false);
   const waiting = db.getJob(jobId)!;
   assert.equal(waiting.status, 'waiting_site');

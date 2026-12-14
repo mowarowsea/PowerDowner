@@ -9,12 +9,12 @@ import type { SendItem } from './contract/powerdowner.js';
  * 投入 1 件を「落とす / もう持っている / 落とし中のジョブへ合流」に振り分ける。
  *
  * 判断はここ 1 か所だけで行う (docs/ROADMAP.md 2 章。DryEyes 側には持ち込まない)。
- * 変わったのは**何に聞くか**で、
+ * 聞く先は 2 つ:
  *
  * - 「もう持っているか」  … pinax の棚 (POST /api/own)。PowerDowner は台帳を持たない
  * - 「今落としている最中か」… 手元の jobs。**棚を見ても分からない** (まだファイルが無い)
  *
- * 台帳を捨てた経緯は docs/ROADMAP.md の「2.5 取得済みの判定は pinax に聞く」。
+ * 台帳を捨てた経緯は docs/adr/2026-09-14_have_check_asks_pinax.md。
  */
 
 /**

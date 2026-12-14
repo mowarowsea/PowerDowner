@@ -273,7 +273,7 @@ export class Aria2Engine {
         // 自前で起動したプロセスごと落ちた場合は、spawnProcess の exit が起動し直すので触らない
         if (this.proc && this.proc.exitCode !== null) return;
         // それ以外は、まずつなぎ直す。接続だけが切れて aria2 は生きていることがあり、
-        // 放っておくと緑のまま一切受け付けなくなる (2026-09-24 に実際に起きた)。
+        // 放っておくと緑のまま一切受け付けなくなる。
         // 引き継いだプロセスが本当に消えていたら、つなぎ直しに失敗した先で起動し直す
         this.setStatus(false, `aria2 との接続が切れました (code ${ev.code})。つなぎ直します`);
         this.reconnect().catch(() => { /* ignore */ });

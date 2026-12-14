@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { SKIP_NOT_HUMAN, isPageAsset, isUnc } from './engines/jd2.js';
 
 /**
- * 実機 (日本語) の JD2 が返した status。これらを人間判定と取り違えてブラウザへ回し、
- * JD2 なら素通りできる dailyuploads をブラウザが踏みに行って詰まっていた。
+ * 実機 (日本語) の JD2 が返した status。これらを人間判定と取り違えてブラウザへ回すと、
+ * JD2 なら素通りできる dailyuploads をブラウザが踏みに行って詰まる。
  */
 test('保存先・ディスクの都合のスキップは人間判定ではない', () => {
   for (const s of [

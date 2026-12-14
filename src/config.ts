@@ -15,7 +15,7 @@ export interface Config {
   /**
    * 通知を渡すハブ (LocalLauncher) の URL。トーストもスマホ (ntfy) もハブが出す。
    * 既定は環境変数 `LOCALLAUNCHER_URL`、無ければ同じ PC の `http://127.0.0.1:8765`。
-   * 空文字にするとハブを使わず、この PC にトーストを出すだけになる (以前の動き)
+   * 空文字にするとハブを使わず、この PC にトーストを出すだけになる
    */
   hubUrl: string;
   aria2: {
