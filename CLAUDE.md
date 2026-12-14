@@ -2,8 +2,8 @@
 
 ## 本番について
 
-- LocalLauncher からは `node --watch` で動いている。**`src/` を保存した瞬間に本番が再起動する**ので、
-  動いているジョブを確かめてから直す。崩す実験は worktree で
+- LocalLauncher からは `npm start`（`--watch` なし）で動いている。コードを直しても、LocalLauncher から再起動するまで本番には入らない。
+  再起動の前に `/api/state` で落としている最中のジョブが無いか確かめる
 
 ## 文書の置き場
 
