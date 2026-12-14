@@ -1,5 +1,9 @@
 # PowerDowner UI 改装 設計書
 
+> **凍結 (実装済み)。** 2026-09-29 に改装 1/8〜8/8 として実装した時の設計書。以後は書き換えない。
+> 色・字・帯は 2026-12-10 の共通テーマ (`public/theme.css`) で置き換わっている。いまの形はコードが正、
+> 判断の要点は [docs/adr/2026-09-29_ui_redesign.md](../adr/2026-09-29_ui_redesign.md)。
+
 `public/index.html` / `public/style.css` / `public/app.js` を対象にした見た目の改装。
 **バックエンド (API・WebSocket・DB・エンジン) は触らない。** 画面から呼ぶ API は全部いまのまま使う。
 
