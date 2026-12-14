@@ -26,21 +26,20 @@ PowerDowner が子プロセスとして起動し、終了時に自分で片付�
   - id: powerdowner
     name: PowerDowner
     description: URL を投げるだけのダウンロード司令塔
-    command: "start.bat"
+    command: "npm start"
     cwd: "C:/Users/seamo/PowerDowner"
-    stop_command: "scripts\\stop-jd2.cmd"
-    url: "http://100.121.83.66:3939"
+    url: "http://100.121.83.66:3939/"
     health_url: "http://127.0.0.1:3939/api/health"
     require_url: true
-    icon: "⬇️"
     profiles: [mowa]
 ```
 
-- `start.bat` … LocalLauncher からの起動口 (中身は `npm start`)
+- `npm start` … LocalLauncher からの起動口。`--watch` は付けない (直したら LocalLauncher から再起動する)
 - `GET /api/health` … 死活監視用。PowerDowner 自体が生きていれば 200 を返す。
   各エンジンの状態も入っているので、落ちているものがあれば画面を見なくても分かる
-- `stop_command` … LocalLauncher が node をハードキルすると JD2 の終了処理が走らない。
-  headless の JD2 は**画面もトレイも無いので居座っても気づけない**。その保険
+- `stop_command` (今は登録していない) … LocalLauncher が node をハードキルすると JD2 の終了処理が走らない。
+  headless の JD2 は**画面もトレイも無いので居座っても気づけない**。登録するなら `scripts\stop-jd2.cmd`。
+  登録しなくても、次の起動で応答しない JD2 を片付け、動いている JD2 は引き継ぐ
 
 ### 守るべき前提
 

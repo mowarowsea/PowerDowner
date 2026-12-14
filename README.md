@@ -88,7 +88,7 @@ npm run dev               # PowerDowner → http://localhost:3939/
 ```
 
 JD2 は PowerDowner が勝手に起動する (`jd2.autoStart`)。既に動いていればそれを引き継ぐので、
-`scripts\start-jd2.cmd` で先に立ち上げてあっても構わない。LocalLauncher から回すなら `start.bat`。
+`scripts\start-jd2.cmd` で先に立ち上げてあっても構わない。LocalLauncher からは `npm start` で起動する (`--watch` なし)。
 
 1. 「設定」→ ユーザーからユーザーを作り、既定フォルダを絶対パスで登録する
 2. URL を貼って「追加」。ジョブ単位で保存先を上書きすることもできる。
@@ -145,7 +145,6 @@ CivitAI のログイン必須モデルは、設定画面で API キー (CivitAI 
 | `src/server.ts` | REST + WebSocket + 静的ファイル。`GET /api/health` は死活監視用 |
 | `public/` | UI (素の HTML/JS) |
 | `scripts/` | ツール取得、JD2 の手動起動 / 停止 |
-| `start.bat` | LocalLauncher からの起動口 |
 | `docs/ROADMAP.md` | 連携・通知・ミラーの設計と、壊してはいけない前提 |
 | `docs/adr/` | 設計判断 (なぜそうしたか・棄却した案)。1 判断 1 ファイル、追記のみ |
 | `docs/history/` | 実装済みの設計書 (凍結。いまの形はコードと上の文書が正) |

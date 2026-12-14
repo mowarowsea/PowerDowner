@@ -51,3 +51,8 @@
   （実はサイトが落ちていた）、turbobit は Turnstile。CAPTCHA の種類と行き詰まりの文言を見てブラウザ経路へ回すようにした
 - 診断の教訓（2026-09-08、katfile）: Cloudflare が検出していると疑って偽装・横取り・初期化スクリプトを次々外したが、自前の待ち受けループが毎秒 DOM 全体を写して
   クリック中の検証を妨げていた面もあった。「放置したらどうなるか」を先に見る
+
+## 起動の入口（2026-12-14）
+
+LocalLauncher から実際に呼ばれているのは `npm start`（2026-12-13 から。`--watch` なし）。`start.bat`（中身は `npm start`）は使われていなかったので消し、
+README・ROADMAP の起動の例も `npm start` にそろえた。`stop_command`（`scripts\stop-jd2.cmd`）は今は登録していない。
