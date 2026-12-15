@@ -83,6 +83,12 @@ export interface Config {
      * 実績のあるホストを毎回手放すと落ちにくいほうへ流れてしまうため。
      */
     hostLimitWaitSec: number;
+    /**
+     * 理由を問わず、落としたバイト数が動かないまま何秒経ったら別のアップローダへ移すか。
+     * 上限の文言 (HOST_LIMIT) で拾えない止まり方 (「Fatal countdown error」など) のための網。
+     * 人間待ちの間は数えない。0 以下で無効
+     */
+    stallWaitSec: number;
   };
   browser: {
     executablePath: string;   // 空なら Edge / Chrome の既定パスを探す
@@ -147,6 +153,7 @@ const DEFAULTS: Config = {
   },
   mirrors: {
     hostLimitWaitSec: 60,
+    stallWaitSec: 180,
     priority: [
       'dailyuploads.net',
       'mexa.sh', 'mexashare.com',

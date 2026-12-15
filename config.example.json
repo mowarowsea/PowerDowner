@@ -48,6 +48,7 @@
   },
   "mirrors": {
     "hostLimitWaitSec": 60,
+    "stallWaitSec": 180,
     "priority": [
       "dailyuploads.net",
       "mexa.sh",

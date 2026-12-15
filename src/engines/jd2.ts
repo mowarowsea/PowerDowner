@@ -97,6 +97,35 @@ interface Tracked {
   captchaErrorSince: number;  // CAPTCHA 系のエラーで進まなくなった時刻 (0 なら正常)
   limitedSince: number;       // ホストの同時ダウンロード上限で待たされ始めた時刻 (0 なら正常)
   limitReported: boolean;     // 切り替えを 1 度だけ頼む。poll のたびに投げない
+  stall: StallWatch;          // 理由を問わず進まなくなった状態の見張り
+}
+
+/** 進まなくなった状態の見張り。since はバイト数が最後に動いた (または見張りを始めた) 時刻 */
+export interface StallWatch {
+  since: number;
+  loaded: number;
+}
+
+export const newStallWatch = (now = Date.now()): StallWatch => ({ since: now, loaded: -1 });
+
+/**
+ * 理由を問わず進まないまま waitMs 経ったら true を返す。
+ *
+ * HOST_LIMIT は文言で見分けるので、「Fatal countdown error」のような知らない止まり方は拾えず、
+ * 候補が残っていても同じアップローダで延々と再試行し続ける。こちらは文言を見ずに
+ * 「落としたバイト数が動かない」ことだけで判断する。人間待ちの間は数えない
+ * (人間の操作を無駄にしないため。ブラウザ経路のタイムアウトが別にある)。
+ * true を返したら見張りをやり直すので、次に true になるのはさらに waitMs 後
+ */
+export function stalledFor(w: StallWatch, loaded: number, speed: number, humanWaiting: boolean, waitMs: number, now = Date.now()): boolean {
+  if (humanWaiting || speed > 0 || loaded !== w.loaded) {
+    w.since = now;
+    w.loaded = loaded;
+    return false;
+  }
+  if (now - w.since < waitMs) return false;
+  w.since = now;
+  return true;
 }
 
 /**
@@ -540,7 +569,7 @@ export class Jd2Engine {
     const crawlJobId = r && typeof r === 'object' && typeof r.id === 'number' ? r.id : null;
     if (crawlJobId === null) throw new Error('JD2 がクロールジョブ ID を返しませんでした');
     this.tracked.set(job.id, {
-      job, phase: 'crawl', crawlJobId, linkIds: [], addedAt: Date.now(), movedAt: 0, humanWaiting: false, sawCaptcha: false, captchaErrorSince: 0, limitedSince: 0, limitReported: false,
+      job, phase: 'crawl', crawlJobId, linkIds: [], addedAt: Date.now(), movedAt: 0, humanWaiting: false, sawCaptcha: false, captchaErrorSince: 0, limitedSince: 0, limitReported: false, stall: newStallWatch(),
     });
     return String(crawlJobId);
   }
@@ -555,7 +584,7 @@ export class Jd2Engine {
     if (links.length > 0) {
       this.tracked.set(job.id, {
         job, phase: 'download', crawlJobId: null, linkIds: links.map((l) => l.uuid),
-        addedAt: Date.now(), movedAt: Date.now(), humanWaiting: false, sawCaptcha: true, captchaErrorSince: 0, limitedSince: 0, limitReported: false,
+        addedAt: Date.now(), movedAt: Date.now(), humanWaiting: false, sawCaptcha: true, captchaErrorSince: 0, limitedSince: 0, limitReported: false, stall: newStallWatch(),
       });
       return true;
     }
@@ -694,7 +723,7 @@ export class Jd2Engine {
     // 一覧に置くだけでは走らない。制御が止まっていれば動かす
     await this.ensureDownloading();
     this.tracked.set(job.id, {
-      job, phase: 'download', crawlJobId: null, linkIds: online, addedAt: Date.now(), movedAt: Date.now(), humanWaiting: false, sawCaptcha: false, captchaErrorSince: 0, limitedSince: 0, limitReported: false,
+      job, phase: 'download', crawlJobId: null, linkIds: online, addedAt: Date.now(), movedAt: Date.now(), humanWaiting: false, sawCaptcha: false, captchaErrorSince: 0, limitedSince: 0, limitReported: false, stall: newStallWatch(),
     });
     this.cb.onLinkIds(job.id, online);
     const name = links.find((l) => l.availability !== 'OFFLINE')?.name;
@@ -807,6 +836,15 @@ export class Jd2Engine {
     } else if (!tr.limitReported && Date.now() - tr.limitedSince >= this.cfg.mirrors.hostLimitWaitSec * 1000) {
       tr.limitReported = true;
       this.cb.onHostLimited(jobId, pending.find((l) => HOST_LIMIT.test(l.status ?? ''))?.status ?? 'ホストの同時ダウンロード上限');
+      return;
+    }
+
+    // 文言で見分けられない止まり方。上限と同じく空いている別のアップローダへ移し、
+    // 今の URL は末尾へ回す (一時的な不調なら後でまた試せる)。候補が無ければ待つだけ
+    const stallSec = this.cfg.mirrors.stallWaitSec;
+    if (stallSec > 0 && stalledFor(tr.stall, loaded, speed, waiting, stallSec * 1000)) {
+      const mins = Math.round(stallSec / 60);
+      this.cb.onHostLimited(jobId, `${mins} 分進まないため (${pending[0]?.status || '理由不明'})`);
       return;
     }
 

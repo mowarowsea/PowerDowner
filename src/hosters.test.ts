@@ -21,7 +21,7 @@ const PRIORITY = ['dailyuploads.net', 'uploady.io', 'katfile.com'];
 /** エンジンにも router にも触れないキュー。外へは 1 本も通信が出ない */
 function makeQueue(priority = PRIORITY) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pd-host-'));
-  const cfg = { ...loadConfig(), dataDir: dir, mirrors: { priority, hostLimitWaitSec: 0 } };
+  const cfg = { ...loadConfig(), dataDir: dir, mirrors: { priority, hostLimitWaitSec: 0, stallWaitSec: 0 } };
   const db = new Db(dir);
   bootstrapHosters(db, priority);
   const stub = {} as unknown as Aria2Engine & Jd2Engine & BrowserEngine;

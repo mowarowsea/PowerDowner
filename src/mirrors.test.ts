@@ -8,7 +8,7 @@ import { Db } from './db.js';
 import { Queue } from './queue.js';
 import { pickFreeHostMirror, sortByPriority } from './mirrors.js';
 import { bootstrapHosters } from './hosters.js';
-import { HOST_LIMIT } from './engines/jd2.js';
+import { HOST_LIMIT, newStallWatch, stalledFor } from './engines/jd2.js';
 import type { Aria2Engine } from './engines/aria2.js';
 import type { Jd2Engine } from './engines/jd2.js';
 import type { BrowserEngine } from './engines/browser.js';
@@ -17,7 +17,7 @@ import type { Router } from './router.js';
 /** エンジンには触れず、router も解決しないので外へは 1 本も通信が出ない */
 function makeQueue(priority: string[]) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pd-mir-'));
-  const cfg = { ...loadConfig(), dataDir: dir, mirrors: { priority, hostLimitWaitSec: 0 } };
+  const cfg = { ...loadConfig(), dataDir: dir, mirrors: { priority, hostLimitWaitSec: 0, stallWaitSec: 0 } };
   const db = new Db(dir);
   // 優先度の正は台帳 (hosters テーブル)。config の並びはそこへ流し込んでから使う
   bootstrapHosters(db, priority);
@@ -262,6 +262,29 @@ test('進行中・別種の停止は上限と見なさない', async () => {
   assert.ok(!HOST_LIMIT.test('スキップ - キャプチャ無視'));
   assert.ok(!HOST_LIMIT.test('Blocked by Cloudflare Site Offline'));
   assert.ok(!HOST_LIMIT.test(''));
+});
+
+// ---- 理由を問わない「進まない」の見張り ----------------------------------
+
+test('バイト数が動かないまま待ち時間を過ぎたら知らせる (文言は見ない)', () => {
+  const w = newStallWatch(0);
+  assert.equal(stalledFor(w, 0, 0, false, 1000, 0), false);   // 見張り開始
+  assert.equal(stalledFor(w, 0, 0, false, 1000, 999), false);
+  assert.equal(stalledFor(w, 0, 0, false, 1000, 1000), true);
+  // 知らせたら見張りをやり直す。毎 poll で投げない
+  assert.equal(stalledFor(w, 0, 0, false, 1000, 1500), false);
+  assert.equal(stalledFor(w, 0, 0, false, 1000, 2000), true);
+});
+
+test('進んでいる間・人間待ちの間は数えない', () => {
+  const w = newStallWatch(0);
+  stalledFor(w, 100, 0, false, 1000, 0);
+  assert.equal(stalledFor(w, 200, 0, false, 1000, 900), false);  // バイト数が動いた
+  assert.equal(stalledFor(w, 200, 0, false, 1000, 1800), false); // 動いた時刻から数え直し
+  assert.equal(stalledFor(w, 200, 50, false, 1000, 3000), false); // 速度が出ている
+  assert.equal(stalledFor(w, 200, 0, true, 1000, 5000), false);   // 人間待ち
+  assert.equal(stalledFor(w, 200, 0, false, 1000, 5500), false);
+  assert.equal(stalledFor(w, 200, 0, false, 1000, 6000), true);
 });
 
 // ---- 落ちてこなかったものを完了にしない ----------------------------------
